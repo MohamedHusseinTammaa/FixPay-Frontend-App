@@ -17,7 +17,7 @@ const STATUS_CONFIG = {
   // User statuses
   active: { label: 'Active', color: 'success' },
   suspended: { label: 'Suspended', color: 'error' },
-  deleted: { label: 'Deleted', color: 'error' },
+  banned: { label: 'Banned', color: 'error' },
 
   // Offer statuses
   accepted: { label: 'Accepted', color: 'success' },
@@ -26,6 +26,7 @@ const STATUS_CONFIG = {
 
   // Ticket statuses
   resolved: { label: 'Resolved', color: 'success' },
+  dismissed: { label: 'Dismissed', color: 'default' },
   investigating: { label: 'Investigating', color: 'warning' },
   escalated: { label: 'Escalated', color: 'error' },
 

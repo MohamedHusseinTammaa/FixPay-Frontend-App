@@ -5,7 +5,6 @@ export const userApi = {
   getAll: () => api.get('/user'),
   getById: (id) => api.get(`/user/${id}`),
   suspend: (id, data) => api.patch(`/user/suspend/${id}`, data),
-  remove: (id) => api.delete(`/user/${id}`),
   assignAdmin: (id) => api.patch(`/user/assign-admin/${id}`),
   update: (id, data) => api.patch(`/user/${id}`, data),
   reviewIdentity: (id, data) => api.patch(`/user/review-identity/${id}`, data),
@@ -55,4 +54,11 @@ export const ticketApi = {
 // ─── SETTINGS ────────────────────────────────
 export const settingsApi = {
   update: (data) => api.patch('/settings', data),
+};
+
+// ─── REPORTS ─────────────────────────────────
+export const reportApi = {
+  getAll: (params) => api.get('/reports', { params }),
+  getById: (id) => api.get(`/reports/${id}`),
+  updateStatus: (id, data) => api.patch(`/reports/${id}/status`, data),
 };

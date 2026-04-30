@@ -14,13 +14,17 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html, body, #root {
-  height: 100%;
+  min-height: 100%;
   width: 100%;
 }
 
 body {
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 /* Scrollbar styling */

@@ -25,17 +25,19 @@ import {
   SupportAgent as TicketIcon,
   Settings as SettingsIcon,
   Payment as PaymentIcon,
+  Report as ReportIcon,
 } from '@mui/icons-material';
 
 const NAV_ITEMS = [
-  { label: 'Dashboard', icon: <DashboardIcon />, path: '/' },
-  { label: 'Users', icon: <PeopleIcon />, path: '/users' },
-  { label: 'Categories', icon: <CategoryIcon />, path: '/categories' },
-  { label: 'Verification', icon: <VerifiedIcon />, path: '/verification' },
-  { label: 'Tasks', icon: <TaskIcon />, path: '/tasks' },
-  { label: 'Transactions', icon: <TransactionIcon />, path: '/transactions' },
-  { label: 'Tickets', icon: <TicketIcon />, path: '/tickets' },
-  { label: 'Settings', icon: <SettingsIcon />, path: '/settings' },
+  { label: 'Dashboard', icon: <DashboardIcon />, path: '/admin' },
+  { label: 'Users', icon: <PeopleIcon />, path: '/admin/users' },
+  { label: 'Categories', icon: <CategoryIcon />, path: '/admin/categories' },
+  { label: 'Verification', icon: <VerifiedIcon />, path: '/admin/verification' },
+  { label: 'Tasks', icon: <TaskIcon />, path: '/admin/tasks' },
+  { label: 'Transactions', icon: <TransactionIcon />, path: '/admin/transactions' },
+  { label: 'Tickets', icon: <TicketIcon />, path: '/admin/tickets' },
+  { label: 'Reports', icon: <ReportIcon />, path: '/admin/reports' },
+  { label: 'Settings', icon: <SettingsIcon />, path: '/admin/settings' },
 ];
 
 export default function Sidebar({ open, mobileOpen, onMobileClose, drawerWidth, collapsedWidth }) {
@@ -46,7 +48,7 @@ export default function Sidebar({ open, mobileOpen, onMobileClose, drawerWidth, 
   const currentWidth = open ? drawerWidth : collapsedWidth;
 
   const isActive = (path) => {
-    if (path === '/') return location.pathname === '/';
+    if (path === '/admin') return location.pathname === '/admin';
     return location.pathname.startsWith(path);
   };
 

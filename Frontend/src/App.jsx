@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 // Pages
 import LoginPage from './pages/LoginPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
+import LandingPage from './pages/LandingPage';
 
 // Features
 import DashboardPage from './features/dashboard/DashboardPage';
@@ -16,18 +17,20 @@ import VerificationPage from './features/verification/VerificationPage';
 import TasksPage from './features/tasks/TasksPage';
 import TransactionsPage from './features/transactions/TransactionsPage';
 import TicketsPage from './features/tickets/TicketsPage';
+import ReportsPage from './features/reports/ReportsPage';
 import SettingsPage from './features/settings/SettingsPage';
 
 export default function App() {
   return (
     <ErrorBoundary>
       <Routes>
-        {/* Public routes */}
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
         {/* Protected admin routes */}
         <Route
+          path="/admin"
           element={
             <ProtectedRoute>
               <DashboardLayout />
@@ -41,6 +44,7 @@ export default function App() {
           <Route path="tasks" element={<TasksPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="tickets" element={<TicketsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 

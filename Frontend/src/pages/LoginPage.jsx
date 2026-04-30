@@ -39,7 +39,7 @@ export default function LoginPage() {
         setError('Access denied. Admin privileges required.');
         return;
       }
-      const from = location.state?.from?.pathname || '/';
+      const from = location.state?.from?.pathname || '/admin';
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');

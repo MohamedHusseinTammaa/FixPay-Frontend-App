@@ -26,7 +26,6 @@ import { DataGrid } from '@mui/x-data-grid';
 import {
   Search,
   Block,
-  Delete,
   AdminPanelSettings,
   Visibility,
   RestoreFromTrash,
@@ -50,7 +49,7 @@ export default function UsersPage() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [suspendOpen, setSuspendOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isPermanent, setIsPermanent] = useState(false);
   const [adminTarget, setAdminTarget] = useState(null);
 
   const { register: regSuspend, handleSubmit: handleSuspendSubmit, reset: resetSuspend } = useForm();
@@ -68,11 +67,7 @@ export default function UsersPage() {
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to suspend user'),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id) => userApi.remove(id),
-    onSuccess: () => { queryClient.invalidateQueries(['users']); toast.success('User deleted'); },
-    onError: (err) => toast.error(err.response?.data?.message || 'Failed to delete user'),
-  });
+
 
   const adminMutation = useMutation({
     mutationFn: (id) => userApi.assignAdmin(id),
@@ -81,7 +76,7 @@ export default function UsersPage() {
   });
 
   const getUserStatus = (user) => {
-    if (user.deleted) return 'deleted';
+    if (user.isBanned) return 'banned';
     if (user.suspendedUntil && new Date(user.suspendedUntil) > new Date()) return 'suspended';
     return 'active';
   };
@@ -173,11 +168,7 @@ export default function UsersPage() {
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title="Delete">
-            <IconButton size="small" color="error" onClick={() => setDeleteTarget(params.row)}>
-              <Delete fontSize="small" />
-            </IconButton>
-          </Tooltip>
+
         </Box>
       ),
     },
@@ -229,7 +220,7 @@ export default function UsersPage() {
                   <MenuItem value="all">All Statuses</MenuItem>
                   <MenuItem value="active">Active</MenuItem>
                   <MenuItem value="suspended">Suspended</MenuItem>
-                  <MenuItem value="deleted">Deleted</MenuItem>
+                  <MenuItem value="banned">Banned</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -311,50 +302,111 @@ export default function UsersPage() {
 
       {/* Suspend Modal */}
       <Dialog open={suspendOpen} onClose={() => setSuspendOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>
-          <Typography variant="h6" fontWeight={700}>Suspend User</Typography>
+        <DialogTitle sx={{ pb: 1 }}>
+          <Typography variant="h6" fontWeight={700}>
+            {isPermanent ? 'Ban User Forever' : 'Suspend User'}
+          </Typography>
         </DialogTitle>
-        <form onSubmit={handleSuspendSubmit((data) => suspendMutation.mutate({ id: selectedUser?._id, data }))}>
+        <form onSubmit={handleSuspendSubmit((data) => suspendMutation.mutate({ 
+          id: selectedUser?._id, 
+          data: { ...data, isPermanent } 
+        }))}>
           <DialogContent>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Suspending: <strong>{selectedUser?.userName || selectedUser?.name?.first}</strong>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              You are applying a {isPermanent ? 'permanent ban' : 'temporary suspension'} to: <strong>{selectedUser?.userName || selectedUser?.name?.first}</strong>
             </Typography>
-            <TextField
-              {...regSuspend('suspendUntil', { required: true })}
-              fullWidth
-              label="Suspend Until"
-              type="date"
-              InputLabelProps={{ shrink: true }}
-              sx={{ mb: 2 }}
-            />
+
+            <Box 
+              onClick={() => setIsPermanent(!isPermanent)}
+              sx={{ 
+                mb: 3, 
+                p: 2, 
+                borderRadius: 2, 
+                border: '1px solid',
+                borderColor: isPermanent ? 'error.main' : 'divider',
+                bgcolor: isPermanent ? 'error.lighter' : 'transparent',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                transition: 'all 0.2s'
+              }}
+            >
+              <Box 
+                sx={{ 
+                  width: 40, 
+                  height: 40, 
+                  borderRadius: '50%', 
+                  bgcolor: isPermanent ? 'error.main' : 'grey.200',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: isPermanent ? 'white' : 'text.secondary'
+                }}
+              >
+                <Block fontSize="small" />
+              </Box>
+              <Box sx={{ flex: 1 }}>
+                <Typography variant="subtitle2" fontWeight={700} color={isPermanent ? 'error.main' : 'text.primary'}>
+                  Ban Forever (Permanent)
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  User will never be able to login or re-register.
+                </Typography>
+              </Box>
+              <Box 
+                sx={{ 
+                  width: 20, 
+                  height: 20, 
+                  borderRadius: '50%', 
+                  border: '2px solid',
+                  borderColor: isPermanent ? 'error.main' : 'divider',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                {isPermanent && <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'error.main' }} />}
+              </Box>
+            </Box>
+
+            {!isPermanent && (
+              <TextField
+                {...regSuspend('suspendUntil', { required: !isPermanent })}
+                fullWidth
+                label="Suspend Until"
+                type="date"
+                InputLabelProps={{ shrink: true }}
+                sx={{ mb: 2 }}
+              />
+            )}
+
             <TextField
               {...regSuspend('suspensionReason', { required: true })}
               fullWidth
-              label="Reason"
+              label="Reason / Note"
               multiline
               rows={3}
-              placeholder="Enter the reason for suspension..."
+              placeholder="Explain why this action is being taken..."
             />
           </DialogContent>
           <DialogActions sx={{ p: 2.5 }}>
             <Button onClick={() => setSuspendOpen(false)} variant="outlined" color="inherit">Cancel</Button>
-            <Button type="submit" variant="contained" color="warning" disabled={suspendMutation.isPending}>
-              {suspendMutation.isPending ? 'Suspending...' : 'Suspend User'}
+            <Button 
+              type="submit" 
+              variant="contained" 
+              color={isPermanent ? "error" : "warning"} 
+              disabled={suspendMutation.isPending}
+            >
+              {suspendMutation.isPending 
+                ? (isPermanent ? 'Banning...' : 'Suspending...') 
+                : (isPermanent ? 'Ban Forever' : 'Suspend User')}
             </Button>
           </DialogActions>
         </form>
       </Dialog>
 
-      {/* Delete Confirm */}
-      <ConfirmDialog
-        open={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={() => deleteMutation.mutate(deleteTarget._id)}
-        title="Delete User"
-        message={`Are you sure you want to delete "${deleteTarget?.userName || deleteTarget?.name?.first}"? This action cannot be undone after 30 days.`}
-        confirmText="Delete"
-        severity="error"
-      />
+
 
       {/* Admin Confirm */}
       <ConfirmDialog
